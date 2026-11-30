@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">肥鱼 FlowChat</string>
+    <string name="starting_backend">正在启动本地对话库…</string>
+</resources>

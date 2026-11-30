@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-STATIC_DIR = PROJECT_ROOT / "static"
+STATIC_DIR = Path(os.getenv("FLOWCHAT_STATIC_DIR", PROJECT_ROOT / "static")).resolve()
 DATA_DIR = Path(os.getenv("FLOWCHAT_DATA_DIR", PROJECT_ROOT / "data")).resolve()
 ARCHIVE_DIR = DATA_DIR / "archives"
 RAW_DIR = DATA_DIR / "raw"
@@ -23,7 +23,7 @@ SETTINGS_PATH = DATA_DIR / "settings.json"
 PROFILES_PATH = DATA_DIR / "provider_profiles.json"
 
 APP_NAME = "肥鱼 FlowChat"
-APP_VERSION = "0.5.1"
+APP_VERSION = "0.6.0"
 
 
 def ensure_data_dirs() -> None:

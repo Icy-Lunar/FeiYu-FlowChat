@@ -3,13 +3,20 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-import keyring
-from keyring.errors import KeyringError
+try:
+    import keyring
+    from keyring.errors import KeyringError
+except ImportError:  # Android uses its sandboxed private file instead.
+    keyring = None
+
+    class KeyringError(Exception):
+        """Fallback exception type when the optional desktop keyring is absent."""
 
 from .errors import FlowChatError
 from .models import ProviderConfig, ProviderProfileUpsert, utc_now
@@ -31,6 +38,29 @@ class ProviderProfileStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
         self._session_secrets: dict[str, str] = {}
+        secret_path = os.getenv("FLOWCHAT_SECRET_FILE", "").strip()
+        self._secret_path = Path(secret_path).resolve() if secret_path else None
+        if self._secret_path:
+            self._secret_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def _load_private_secrets(self) -> dict[str, str]:
+        """Read the Android-only secret map from the app's private sandbox."""
+        if not self._secret_path or not self._secret_path.is_file():
+            return {}
+        try:
+            data = json.loads(self._secret_path.read_text(encoding="utf-8"))
+            return {str(key): str(value) for key, value in data.items() if value} if isinstance(data, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    def _save_private_secrets(self, secrets: dict[str, str]) -> None:
+        if not self._secret_path:
+            return
+        _atomic_json(self._secret_path, secrets)
+        try:
+            os.chmod(self._secret_path, 0o600)
+        except OSError:
+            pass
 
     def _load(self) -> dict[str, Any]:
         if not self.path.is_file():
@@ -42,6 +72,10 @@ class ProviderProfileStore:
             return {"version": 1, "profiles": []}
 
     def _secret(self, profile_id: str) -> str:
+        if self._secret_path:
+            return self._load_private_secrets().get(profile_id, "")
+        if keyring is None:
+            return self._session_secrets.get(profile_id, "")
         try:
             return keyring.get_password(SERVICE_NAME, profile_id) or self._session_secrets.get(profile_id, "")
         except KeyringError:
@@ -50,6 +84,14 @@ class ProviderProfileStore:
     def _set_secret(self, profile_id: str, secret: str) -> str:
         if not secret:
             return "unchanged"
+        if self._secret_path:
+            secrets = self._load_private_secrets()
+            secrets[profile_id] = secret
+            self._save_private_secrets(secrets)
+            return "app_private_storage"
+        if keyring is None:
+            self._session_secrets[profile_id] = secret
+            return "session_only"
         try:
             keyring.set_password(SERVICE_NAME, profile_id, secret)
             self._session_secrets.pop(profile_id, None)
@@ -101,6 +143,13 @@ class ProviderProfileStore:
                 raise FlowChatError("找不到该模型配置档案", status_code=404, code="profile_not_found")
             _atomic_json(self.path, data)
             self._session_secrets.pop(profile_id, None)
+            if self._secret_path:
+                secrets = self._load_private_secrets()
+                secrets.pop(profile_id, None)
+                self._save_private_secrets(secrets)
+                return
+            if keyring is None:
+                return
             try:
                 keyring.delete_password(SERVICE_NAME, profile_id)
             except KeyringError:
@@ -113,8 +162,14 @@ class ProviderProfileStore:
             if self._secret(profile_id):
                 count += 1
             self._session_secrets.pop(profile_id, None)
+            if self._secret_path:
+                continue
+            if keyring is None:
+                continue
             try:
                 keyring.delete_password(SERVICE_NAME, profile_id)
             except KeyringError:
                 pass
+        if self._secret_path:
+            self._save_private_secrets({})
         return count

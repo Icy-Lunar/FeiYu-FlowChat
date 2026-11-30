@@ -86,17 +86,16 @@ $env:FLOWCHAT_DATA_DIR = "D:\FlowChatData"
 
 ### 3.1 申请 DeepSeek API Key
 
-1. 打开 [DeepSeek 开放平台的 API Key 页面](https://platform.deepseek.com/api_keys)；
-2. 登录或注册 DeepSeek 开放平台账号；
-3. 点击创建 API Key，填写一个便于识别的名称；
-4. 创建后立即复制 Key。Key 通常只展示一次，请勿发给他人；
-5. 如果账户没有可用额度，按开放平台提示充值。调用费用以 [DeepSeek 官方定价](https://api-docs.deepseek.com/quick_start/pricing/) 为准。
+1. 在“连接模型”中点击“打开 DeepSeek 创建 Key”；
+2. 登录后创建 API Key，并立即复制；
+3. 返回肥鱼 FlowChat，点击“从剪贴板粘贴”。Android App 会在返回时突出显示这个按钮；
+4. 如果账户没有可用额度，按开放平台提示充值。调用费用以 [DeepSeek 官方定价](https://api-docs.deepseek.com/quick_start/pricing/) 为准。
 
 ### 3.2 保存并开始使用
 
 1. 在肥鱼 FlowChat 左下角点击“连接模型”；
 2. 服务商选择“DeepSeek”；
-3. 把刚才复制的 Key 粘贴到 API Key 输入框；
+3. 点击“从剪贴板粘贴”，或长按输入框手动粘贴；
 4. 点击“保存并开始使用”。
 
 Base URL 和推荐模型已经自动填写。正常使用不需要修改其他字段，也不必先执行计费测试。保存完成后，打开任意归档即可继续提问。

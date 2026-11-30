@@ -136,7 +136,12 @@ async def flowchat_error_handler(_: Request, exc: FlowChatError) -> JSONResponse
 
 @app.get("/api/session")
 async def local_session() -> dict[str, Any]:
-    return {"token": SESSION_TOKEN, "name": APP_NAME, "version": APP_VERSION}
+    return {
+        "token": SESSION_TOKEN,
+        "name": APP_NAME,
+        "version": APP_VERSION,
+        "mobile": os.getenv("FLOWCHAT_MOBILE") == "1",
+    }
 
 
 @app.get("/api/health")

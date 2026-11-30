@@ -173,7 +173,7 @@ async def fetch_deepseek_share(url: str, *, client: httpx.AsyncClient | None = N
                 "Accept": "application/json",
                 "Origin": "https://chat.deepseek.com",
                 "Referer": canonical,
-                "User-Agent": "FeiYu-FlowChat/0.5.1 (+local archive importer)",
+                "User-Agent": "FeiYu-FlowChat/0.6 (+local archive importer)",
             },
         )
         response.raise_for_status()

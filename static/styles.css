@@ -383,6 +383,12 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .onboarding-links .primary-button svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .onboarding-links > a:not(.primary-button) { color: var(--blue); font-size: 13px; }
 .key-field { display: block; margin-bottom: 12px; }
+.key-actions { display: flex; flex: 0 0 auto; gap: 6px; }
+.paste-key-button { min-height: 38px; padding: 0 12px; border: 1px solid #9fb9ef; border-radius: 7px; color: #244fae; background: #edf4ff; cursor: pointer; font-size: 12px; font-weight: 700; }
+.paste-key-button:hover { border-color: var(--blue); background: #e2edff; }
+.paste-key-button.attention { animation: key-attention .9s ease-in-out 2; }
+.return-hint { display: block; margin-top: 8px; color: #3263c8; font-size: 12px; line-height: 1.6; }
+@keyframes key-attention { 50% { box-shadow: 0 0 0 5px rgba(49, 94, 213, .16); transform: translateY(-1px); } }
 .configuration-details { margin: 13px 0; border: 1px solid var(--line-strong); border-radius: 9px; background: #fff; }
 .configuration-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; color: var(--text); cursor: pointer; font-size: 14px; font-weight: 680; }
 .configuration-details > summary small { color: var(--muted); font-size: 12px; font-weight: 400; }
@@ -606,6 +612,9 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .onboarding-icon { display: none; }
   .onboarding-links { align-items: stretch; flex-direction: column; }
   .onboarding-links .primary-button { width: 100%; }
+  .key-field .password-row { align-items: stretch; flex-direction: column; }
+  .key-actions { width: 100%; }
+  .paste-key-button { flex: 1; }
   .configuration-details > summary { align-items: flex-start; flex-direction: column; gap: 3px; }
   .advanced-settings .field-grid { grid-template-columns: 1fr; }
   .modal-footer.split { align-items: stretch; flex-direction: column; }
