@@ -40,7 +40,8 @@ const els = {
   restoreConflictSelect: byId("restoreConflictSelect"), backupStatus: byId("backupStatus"), folderInput: byId("folderInput"), tagsInput: byId("tagsInput"),
   starredInput: byId("starredInput"), pinnedInput: byId("pinnedInput"),
   thinkingToggle: byId("thinkingToggle"), searchToggle: byId("searchToggle"), modeStatus: byId("modeStatus"),
-  deepseekKeyGuide: byId("deepseekKeyGuide"),
+  deepseekKeyGuide: byId("deepseekKeyGuide"), pasteKeyButton: byId("pasteKeyButton"),
+  mobileReturnHint: byId("mobileReturnHint"), vaultNoteCopy: byId("vaultNoteCopy"),
 };
 
 const STORAGE_CONFIG = "flowchat.provider.v2";
@@ -49,6 +50,7 @@ const state = {
   token: "", summaries: [], active: null, providers: [], profiles: [], profileId: localStorage.getItem(STORAGE_PROFILE) || "",
   importTab: "deepseek", importFile: null, generating: false, abortController: null, batchMode: false,
   selectedIds: new Set(), organizeTarget: "active", config: loadLocalConfig(), filter: "all", followTail: true,
+  mobile: false,
 };
 
 // ---------------------------------------------------------------------------
@@ -404,6 +406,46 @@ function openSettings() {
   els.profileNameInput.value = profile?.name || `${state.providers.find((item) => item.id === state.config.provider_id)?.name || "模型"} 配置`;
   fillSettings(state.config, profile?.key_stored); showInline(els.settingsError, ""); showInline(els.testResult, ""); els.settingsDialog.showModal();
 }
+
+function applyPastedApiKey(value) {
+  try {
+    value = String(value || "").trim();
+    if (!value) throw new Error("剪贴板里没有文字，请先在开放平台复制 Key");
+    els.apiKeyInput.value = value;
+    els.apiKeyInput.dataset.keyStored = "false";
+    els.apiKeyInput.type = "password";
+    byId("passwordToggle").textContent = "显示";
+    els.mobileReturnHint.classList.add("hidden");
+    toast("Key 已粘贴，只需点击保存", "success");
+    els.saveSettingsButton.focus();
+  } catch (error) {
+    showInline(els.settingsError, error?.message || "无法读取剪贴板，请长按输入框粘贴");
+    els.apiKeyInput.focus();
+  }
+}
+
+async function pasteApiKey() {
+  showInline(els.settingsError, "");
+  if (state.mobile) {
+    window.location.href = "flowchat://paste-key";
+    return;
+  }
+  try {
+    applyPastedApiKey(await navigator.clipboard.readText());
+  } catch (error) {
+    showInline(els.settingsError, error?.message || "无法读取剪贴板，请长按输入框粘贴");
+    els.apiKeyInput.focus();
+  }
+}
+
+window.flowchatReceiveClipboard = applyPastedApiKey;
+
+function handleMobileResume() {
+  if (!els.settingsDialog.open || els.providerSelect.value !== "deepseek" || els.apiKeyInput.value) return;
+  els.mobileReturnHint.classList.remove("hidden");
+  els.pasteKeyButton.classList.add("attention");
+  setTimeout(() => els.pasteKeyButton.classList.remove("attention"), 1800);
+}
 function fillSettings(config, keyStored = false) {
   els.providerSelect.value = state.providers.some((item) => item.id === config.provider_id) ? config.provider_id : "custom";
   els.baseUrlInput.value = config.base_url || ""; els.modelInput.value = config.model || ""; els.apiKeyInput.value = config.api_key || "";
@@ -758,6 +800,8 @@ function bindEvents() {
   els.jsonFile.addEventListener("change", () => { state.importFile = els.jsonFile.files?.[0] || null; els.fileName.textContent = state.importFile?.name || "选择或拖入 JSON 文件"; });
   const fileDrop = byId("fileDrop"); ["dragenter", "dragover"].forEach((type) => fileDrop.addEventListener(type, (event) => { event.preventDefault(); fileDrop.classList.add("dragging"); })); ["dragleave", "drop"].forEach((type) => fileDrop.addEventListener(type, (event) => { event.preventDefault(); fileDrop.classList.remove("dragging"); })); fileDrop.addEventListener("drop", (event) => { state.importFile = event.dataTransfer?.files?.[0] || null; els.fileName.textContent = state.importFile?.name || "选择或拖入 JSON 文件"; });
   els.profileSelect.addEventListener("change", selectProfile); els.providerSelect.addEventListener("change", applyProviderPreset); byId("fetchModelsButton").addEventListener("click", fetchModels);
+  els.pasteKeyButton.addEventListener("click", pasteApiKey);
+  byId("deepseekPlatformLink").addEventListener("click", () => sessionStorage.setItem("flowchat.awaiting-key", "1"));
   byId("passwordToggle").addEventListener("click", (event) => { const show = els.apiKeyInput.type === "password"; els.apiKeyInput.type = show ? "text" : "password"; event.currentTarget.textContent = show ? "隐藏" : "显示"; });
   els.saveSettingsButton.addEventListener("click", saveSettings); els.testConnectionButton.addEventListener("click", testProviderConnection); byId("deleteProfileButton").addEventListener("click", deleteProfile);
   byId("settingsForm").addEventListener("submit", (event) => { event.preventDefault(); saveSettings(); }); byId("settingsCloseButton").addEventListener("click", () => els.settingsDialog.close()); byId("settingsCancelButton").addEventListener("click", () => els.settingsDialog.close());
@@ -766,10 +810,21 @@ function bindEvents() {
   byId("createBackupButton").addEventListener("click", createBackup); byId("saveBackupSettingsButton").addEventListener("click", saveBackupSettings); byId("restoreBackupButton").addEventListener("click", restoreBackup); byId("refreshTrashButton").addEventListener("click", refreshTrash);
   byId("organizeCloseButton").addEventListener("click", () => els.organizeDialog.close()); byId("organizeCancelButton").addEventListener("click", () => els.organizeDialog.close()); byId("saveOrganizeButton").addEventListener("click", saveOrganize);
   els.messageInput.addEventListener("input", autoResizeInput); els.messageInput.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); sendMessage(); } }); els.sendButton.addEventListener("click", sendMessage);
+  window.addEventListener("flowchat:resume", handleMobileResume);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && sessionStorage.getItem("flowchat.awaiting-key") === "1") {
+      sessionStorage.removeItem("flowchat.awaiting-key"); handleMobileResume();
+    }
+  });
 }
 
 async function init() {
-  try { const session = await fetch("/api/session").then((response) => response.json()); state.token = session.token; }
+  try {
+    const session = await fetch("/api/session").then((response) => response.json());
+    state.token = session.token; state.mobile = Boolean(session.mobile);
+    document.documentElement.classList.toggle("mobile-shell", state.mobile);
+    if (state.mobile) els.vaultNoteCopy.textContent = "保存到 App 私有空间，不写入对话、普通配置文件或备份。";
+  }
   catch { document.body.textContent = "无法建立本地安全会话，请重新启动肥鱼 FlowChat。"; return; }
   bindEvents();
   try { await Promise.all([loadProviders(), loadProfiles(), loadConversations(), refreshHealth()]); }

@@ -1,0 +1,66 @@
+plugins {
+    id "com.android.application"
+    id "com.chaquo.python"
+}
+
+android {
+    namespace "com.icylunar.feiyuflowchat"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.icylunar.feiyuflowchat"
+        minSdk 24
+        targetSdk 35
+        versionCode 6
+        versionName "0.6.0"
+
+        ndk {
+            abiFilters "arm64-v8a", "x86_64"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Copy the canonical backend and frontend into a generated source directory.
+// This keeps one implementation in the repository and prevents local data/
+// archives from ever being packaged into the APK.
+def generatedPython = layout.buildDirectory.dir("generated/flowchat-python")
+def syncFlowChatPython = tasks.register("syncFlowChatPython", Sync) {
+    into generatedPython
+    from(rootProject.file("../../app")) { into "app" }
+    from(rootProject.file("../../static")) { into "flowchat_static" }
+}
+
+tasks.named("preBuild").configure { dependsOn syncFlowChatPython }
+tasks.matching { it.name.endsWith("PythonSources") }.configureEach {
+    dependsOn syncFlowChatPython
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        def configuredPython = System.getenv("FLOWCHAT_BUILD_PYTHON")
+        if (configuredPython) {
+            buildPython(configuredPython)
+        }
+        pip {
+            install("-r", "../../requirements-android.txt")
+        }
+    }
+    sourceSets {
+        getByName("main") {
+            srcDir generatedPython
+        }
+    }
+}

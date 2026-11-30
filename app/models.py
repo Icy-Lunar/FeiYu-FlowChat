@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Annotated, Any, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from .pydantic_compat import BaseModel, Field, field_validator, list_field, model_validator
 
 
 MessageRole = Literal["system", "user", "assistant", "tool"]
@@ -148,7 +148,7 @@ class DeepSeekImportRequest(BaseModel):
 
 
 class DeepSeekBatchImportRequest(BaseModel):
-    urls: list[str] = Field(min_length=1, max_length=100)
+    urls: list[str] = list_field(min_length=1, max_length=100)
     profile_id: str | None = None
     duplicate_action: Literal["skip", "copy"] = "skip"
 
@@ -191,7 +191,7 @@ class ConversationUpdateRequest(BaseModel):
 class BatchConversationRequest(BaseModel):
     """Validated payload for bulk recycle-bin and organization operations."""
 
-    ids: list[str] = Field(min_length=1, max_length=200)
+    ids: list[str] = list_field(min_length=1, max_length=200)
     action: Literal["trash", "organize"]
     tags: list[str] | None = None
     folder: str | None = Field(default=None, max_length=120)
@@ -280,7 +280,7 @@ class ConnectionTestRequest(BaseModel):
 class RenderContentRequest(BaseModel):
     """Bounded batch of message bodies for local Markdown/LaTeX rendering."""
 
-    contents: list[Annotated[str, Field(max_length=1_000_000)]] = Field(min_length=1, max_length=100)
+    contents: list[Annotated[str, Field(max_length=1_000_000)]] = list_field(min_length=1, max_length=100)
 
 
 class ProviderProfileUpsert(BaseModel):

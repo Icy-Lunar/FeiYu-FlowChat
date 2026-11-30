@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Conversations may be backed up by Android, but API keys never leave
+         the application sandbox through the system backup transport. -->
+    <exclude domain="file" path="flowchat-secrets.json" />
+</full-backup-content>

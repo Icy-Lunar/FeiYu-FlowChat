@@ -4,9 +4,28 @@
 
 项目重点不是简单复制聊天文字，而是同时保留原始响应、可续聊消息、历史版本和完整备份，让长期对话不再依赖单个平台的在线保留期限。
 
+## Android APK 下载
+
+[下载肥鱼 FlowChat 0.6.0 Android APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.0/FeiYu-FlowChat-0.6.0-debug.apk)
+
+- 支持 Android 7.0（API 24）及以上；
+- APK 已内置 Python、FastAPI 后端和网页界面，手机不需要安装 Python、JDK、Termux，也不需要连接电脑；
+- 当前提供的是可直接侧载的 Debug APK，文件大小约 40.65 MB；
+- SHA-256：`16CB57E665D4EA79F978ACB2E48C20BCE0D568C1E8C6AC227BE9A3BD78FC39CE`。
+
+### 安装步骤
+
+1. 在安卓手机上打开上面的下载链接，下载 APK；
+2. 如果系统拦截安装，按提示允许当前浏览器或文件管理器“安装未知应用”；
+3. 打开下载的 `FeiYu-FlowChat-0.6.0-debug.apk`，点击“安装”；
+4. 首次打开时等待内置服务启动，看到对话页面后即可导入 DeepSeek 分享链接；
+5. 需要续聊时，在“连接模型”中打开 DeepSeek 开放平台创建 Key，复制后返回 App，点击“从剪贴板粘贴”。
+
+升级前建议在“数据保全中心”下载完整备份。Android 安装、安全提示和故障排查见 [Android App 安装与开发文档](docs/ANDROID.md)。
+
 ## 界面预览
 
-![肥鱼 FlowChat 桌面端快速配置，提供 DeepSeek 开放平台直达入口与三步 Key 申请说明](docs/screenshots/quick-setup-desktop.png)
+![肥鱼 FlowChat 桌面端快速配置，提供 DeepSeek 开放平台直达入口与两步 Key 申请说明](docs/screenshots/quick-setup-desktop.png)
 
 <details>
 <summary>查看移动端快速配置</summary>
@@ -29,6 +48,7 @@
 - [使用教程](docs/USER_GUIDE.md)：安装、模型配置、导入、续聊、备份恢复与常见问题
 - [开发文档](docs/DEVELOPMENT.md)：架构、数据模型、API、SSE、备份格式、测试和扩展指南
 - [思考、联网与回退](docs/API_MODES.md)：按钮用法、厂商适配表、计费说明和官方 API 依据
+- [Android App](docs/ANDROID.md)：内置 Python 的 APK 架构、构建、安装和数据位置
 
 ## 已开发功能
 
@@ -40,7 +60,8 @@
 - Markdown、代码、表格和 LaTeX 渲染，左右分栏消息，桌面端与移动端蓝白响应式界面；
 - 思考与联网开关、厂商参数适配、不可用时自动回退默认模式，并保存回退说明与联网来源；
 - 原子写入、历史版本、回收站、健康检查、完整 ZIP 备份、自动备份与校验恢复；
-- DeepSeek 开放平台直达入口、三步 Key 申请说明，以及“服务商 + Key”两项式首次配置。
+- DeepSeek 开放平台直达入口、两步 Key 申请说明，以及“服务商 + Key”两项式首次配置。
+- Android WebView App：APK 内置 Python 3.13，在回环地址运行同一套 FastAPI 与前端，无需手机预装 Python。
 
 ### 导入与续聊
 
@@ -83,17 +104,16 @@
 - DeepSeek、OpenAI、SiliconFlow、阿里云百炼、OpenRouter、Ollama 和自定义接口预设
 - 多个模型配置档案
 - API 连接测试和兼容 `/models` 列表读取
-- API Key 存入操作系统凭据库，不进入浏览器、本地 JSON、对话归档或备份
+- 桌面端 API Key 存入操作系统凭据库，Android 端存入 App 私有文件；两者都不进入浏览器、对话归档或备份
 
 ## 获取 DeepSeek API Key
 
-只导入、阅读和导出历史对话不需要 API Key。需要继续对话时，按下面三步完成配置：
+只导入、阅读和导出历史对话不需要 API Key。需要继续对话时，按下面两步完成配置：
 
-1. 打开 [DeepSeek 开放平台的 API Key 页面](https://platform.deepseek.com/api_keys) 并登录；
-2. 创建一个新的 API Key，生成后立即复制；
-3. 回到肥鱼 FlowChat，点击左下角“连接模型”，选择 DeepSeek，粘贴 Key 后点击“保存并开始使用”。
+1. 在“连接模型”中点击“打开 DeepSeek 创建 Key”，登录后创建并复制 Key；
+2. 返回肥鱼 FlowChat，点击“从剪贴板粘贴”，再点击“保存并开始使用”。
 
-Key 通常只展示一次，不要把它发给他人或写入对话。肥鱼 FlowChat 会优先把 Key 保存到操作系统凭据库。DeepSeek API 按实际使用计费，账户需要有可用余额；模型和价格以 [DeepSeek 官方定价](https://api-docs.deepseek.com/quick_start/pricing/) 为准。
+Key 通常只展示一次，不要把它发给他人或写入对话。桌面端会优先把 Key 保存到操作系统凭据库，Android 端保存在 App 私有文件中。DeepSeek API 按实际使用计费，账户需要有可用余额；模型和价格以 [DeepSeek 官方定价](https://api-docs.deepseek.com/quick_start/pricing/) 为准。
 
 ## 快速开始
 
@@ -129,6 +149,19 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 3. 定期在“数据保全中心”下载完整备份。
 
 详细步骤和字段解释见 [使用教程](docs/USER_GUIDE.md)。
+
+## Android App
+
+`mobile/android/` 是可直接用 Android Studio 打开的原生工程。它不是连接电脑网页的空壳：APK 会同时打包 Python 3.13、FastAPI 后端和前端资源，启动后在手机内部运行 `127.0.0.1:8765`，WebView 只显示这个回环页面。
+
+[直接下载 0.6.0 APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.0/FeiYu-FlowChat-0.6.0-debug.apk)；安装步骤和 SHA-256 校验值见本文开头的“Android APK 下载”。
+
+- 支持 Android 7.0（API 24）及以上，正式设备使用 `arm64-v8a`；
+- 用户不需要安装 Python、Termux 或额外服务；
+- 对话保存在 App 私有目录，API Key 保存在独立私有文件且不进入归档或备份；
+- DeepSeek 等外部页面交给系统浏览器，返回 App 后可一键读取剪贴板；
+- JSON、附件和备份下载到系统“下载”目录，备份恢复使用系统文件选择器；
+- GitHub Actions 会构建可侧载的 Debug APK，详细方式见 [Android App 文档](docs/ANDROID.md)。
 
 ## 界面与运行方式
 
@@ -254,7 +287,14 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 ## 项目状态
 
-当前版本：`0.5.1`
+当前版本：`0.6.0`
+
+### 0.6 Android 本地 App
+
+- 使用 Chaquopy 将 Python 3.13 和项目后端打包进 APK，WebView 仅访问 App 内的回环地址。
+- 增加 Android 私有 Key 存储、系统文件选择、下载目录保存和本地服务启动失败页。
+- Key 申请缩减为两步，增加“从剪贴板粘贴”和从官方页面返回后的操作提示。
+- 增加 Pydantic v1/v2 兼容层和 Android CI 构建，桌面端继续使用 Pydantic v2。
 
 ### 0.5.1 更简单的首次配置
 
@@ -280,7 +320,3 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 旧版导入若遗漏附件，重新粘贴链接，选择“重新读取为副本”。详情见 [使用教程](docs/USER_GUIDE.md)。
 
 项目以本地单用户场景为主。DeepSeek 分享接口和不同供应商的兼容响应可能变化，升级解析或请求适配时请同时添加回归测试并更新文档。
-
-## 下一步计划：
-
-- $ 移动端应用开发

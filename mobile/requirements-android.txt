@@ -1,0 +1,11 @@
+# Android uses the last Pydantic v1 release because pydantic-core currently
+# has no official Chaquopy Android wheel.  app/pydantic_compat.py keeps the
+# archive and request models source-compatible with the desktop v2 build.
+fastapi==0.118.3
+uvicorn==0.34.3
+httpx==0.28.1
+pydantic==1.10.24
+markdown-it-py[linkify,plugins]>=4.3,<5.0
+latex2mathml>=3.81,<4.0
+pypdf>=6,<8
+pycryptodome==3.21.0

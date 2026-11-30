@@ -238,30 +238,33 @@
                 <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 2 2m-5 1 2 2"/></svg>
               </div>
               <div>
-                <strong>还没有 DeepSeek API Key？</strong>
+                <strong>两步完成 DeepSeek 连接</strong>
                 <ol>
-                  <li>登录 DeepSeek 开放平台</li>
-                  <li>创建一个新的 API Key，并立即复制</li>
-                  <li>回到这里粘贴，然后保存</li>
+                  <li>打开官方页面，创建 Key 并复制</li>
+                  <li>回到这里，点“从剪贴板粘贴”</li>
                 </ol>
                 <div class="onboarding-links">
-                  <a class="primary-button" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">
-                    前往 DeepSeek 开放平台
+                  <a class="primary-button" id="deepseekPlatformLink" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">
+                    ① 打开 DeepSeek 创建 Key
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 13v5H6V7h5"/></svg>
                   </a>
                   <a href="https://api-docs.deepseek.com/" target="_blank" rel="noopener noreferrer">查看官方入门文档</a>
                 </div>
-                <small>Key 通常只展示一次。API 请求由 DeepSeek 计费，账户需有可用余额。</small>
+                <small>创建后先复制再离开页面。API 请求由 DeepSeek 计费，账户需有可用余额。</small>
               </div>
             </aside>
             <label class="key-field">
               <span class="field-label">API Key</span>
               <div class="password-row">
                 <input id="apiKeyInput" type="password" placeholder="粘贴以 sk- 开头的 Key" autocomplete="off" spellcheck="false" />
-                <button type="button" class="password-toggle" id="passwordToggle">显示</button>
+                <div class="key-actions">
+                  <button type="button" class="paste-key-button" id="pasteKeyButton">② 从剪贴板粘贴</button>
+                  <button type="button" class="password-toggle" id="passwordToggle">显示</button>
+                </div>
               </div>
+              <span class="return-hint hidden" id="mobileReturnHint">已返回肥鱼，点击上方按钮即可粘贴，不会上传剪贴板内容。</span>
             </label>
-            <div class="vault-note"><strong>只保存在你的电脑</strong><span>保存后进入操作系统凭据库，不写入对话、普通配置文件或备份。</span></div>
+            <div class="vault-note"><strong>只保存在你的设备</strong><span id="vaultNoteCopy">保存后进入操作系统凭据库，不写入对话、普通配置文件或备份。</span></div>
           </section>
 
           <details class="configuration-details">
