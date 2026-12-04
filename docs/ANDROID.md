@@ -4,16 +4,16 @@ Android 版把 Python、FastAPI 和前端一起放进 APK。用户安装后直�
 
 ## 下载
 
-[下载肥鱼 FlowChat 0.6.0 Android APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.0/FeiYu-FlowChat-0.6.0-debug.apk)
+[下载肥鱼 FlowChat 0.6.1 Android APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.1/FeiYu-FlowChat-0.6.1-debug.apk)
 
-- 发布文件：`FeiYu-FlowChat-0.6.0-debug.apk`
+- 发布文件：`FeiYu-FlowChat-0.6.1-debug.apk`
 - 文件大小：约 40.65 MB
-- SHA-256：`16CB57E665D4EA79F978ACB2E48C20BCE0D568C1E8C6AC227BE9A3BD78FC39CE`
+- SHA-256：`F5858EA93C580AEF1A0BFE4A3819B97C06681C56AA5A25DB4283E0B66C7CD80F`
 
 校验文件可以确认下载过程中没有损坏。Windows PowerShell 可运行：
 
 ```powershell
-Get-FileHash .\FeiYu-FlowChat-0.6.0-debug.apk -Algorithm SHA256
+Get-FileHash .\FeiYu-FlowChat-0.6.1-debug.apk -Algorithm SHA256
 ```
 
 输出应与上面的 SHA-256 完全一致。
@@ -117,6 +117,7 @@ mobile/android/app/build/outputs/apk/debug/app-debug.apk
 - FlowChat 自己创建的 ZIP 备份也不会包含 Key；
 - WebView 禁止文件协议访问，不暴露 JavaScript Interface；
 - WebView 只保留回环地址，外部网页交给系统浏览器；
+- WebView 根容器应用系统栏、屏幕开孔和键盘安全间距，避免状态栏、灵动岛、手势条或三键导航覆盖操作控件；
 - Key 从剪贴板进入页面时使用安全的 JavaScript 字符串编码，不写入 URL 或日志。
 
 卸载 App 会删除私有目录。卸载前应先在“数据保全中心”创建完整备份并下载到系统“下载”目录。
@@ -135,9 +136,13 @@ mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
 先确认系统为 Android 7.0 或更高版本，并检查设备是否还有足够空间。如果手机上已有使用不同签名安装的同名 App，先在旧 App 的“数据保全中心”导出备份，再卸载旧版并重新安装。
 
+### 状态栏、灵动岛或底部导航仍覆盖按钮
+
+先确认安装的是 0.6.1 或更高版本，再从最近任务中彻底关闭并重新打开 App。0.6.1 会同时读取状态栏、屏幕开孔、手势导航、三键导航和输入法安全区；旋转屏幕或切换导航方式后也会重新计算。若个别厂商仍未正确上报安全区，请提交手机型号、Android 版本、导航方式和不含隐私信息的截图。
+
 ### 浏览器无法直接打开 APK
 
-进入仓库的 [v0.6.0 Release 页面](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/tag/v0.6.0)，在 Assets 中点击 `FeiYu-FlowChat-0.6.0-debug.apk`。微信等内置浏览器可能阻止 APK 下载，此时选择“在系统浏览器中打开”。
+进入仓库的 [v0.6.1 Release 页面](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/tag/v0.6.1)，在 Assets 中点击 `FeiYu-FlowChat-0.6.1-debug.apk`。微信等内置浏览器可能阻止 APK 下载，此时选择“在系统浏览器中打开”。
 
 ### 为什么 APK 比普通网页壳大
 
