@@ -4,16 +4,18 @@ Android 版把 Python、FastAPI 和前端一起放进 APK。用户安装后直�
 
 ## 下载
 
-[下载肥鱼 FlowChat 0.6.1 Android APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.1/FeiYu-FlowChat-0.6.1-debug.apk)
+[下载肥鱼 FlowChat 0.6.2 Android APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.2/FeiYu-FlowChat-0.6.2-debug.apk)
 
-- 发布文件：`FeiYu-FlowChat-0.6.1-debug.apk`
+- 发布文件：`FeiYu-FlowChat-0.6.2-debug.apk`
 - 文件大小：约 40.65 MB
-- SHA-256：`F5858EA93C580AEF1A0BFE4A3819B97C06681C56AA5A25DB4283E0B66C7CD80F`
+- SHA-256：`401630166882D1A6ADB78D37FED6BDBD90D70605CE487E34DFF11AA85787B349`
+
+> 0.6.1 在部分小米 Android 17 设备上可能启动闪退。0.6.2 已修复系统栏初始化时机问题，请勿继续安装 0.6.1。
 
 校验文件可以确认下载过程中没有损坏。Windows PowerShell 可运行：
 
 ```powershell
-Get-FileHash .\FeiYu-FlowChat-0.6.1-debug.apk -Algorithm SHA256
+Get-FileHash .\FeiYu-FlowChat-0.6.2-debug.apk -Algorithm SHA256
 ```
 
 输出应与上面的 SHA-256 完全一致。
@@ -128,6 +130,10 @@ mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
 首次启动需要加载内置 Python 和依赖，通常比后续启动慢。页面会一直显示“正在启动本地对话库”，不会出现空白 WebView。
 
+### 安装 0.6.1 后打开即闪退
+
+这是 0.6.1 在部分厂商 Android 17 系统上的已知问题：Activity 创建界面前过早访问了系统栏控制器。请下载 0.6.2 并直接覆盖安装；使用同一调试签名覆盖安装不会清除现有归档和设置。
+
 ### 显示本地服务启动失败
 
 先彻底关闭并重新打开 App。仍然失败时，在 Android Studio 的 Logcat 中筛选 `python.stderr`，把异常堆栈附到 Issue；不要附带 API Key 或私有对话。
@@ -138,11 +144,11 @@ mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
 ### 状态栏、灵动岛或底部导航仍覆盖按钮
 
-先确认安装的是 0.6.1 或更高版本，再从最近任务中彻底关闭并重新打开 App。0.6.1 会同时读取状态栏、屏幕开孔、手势导航、三键导航和输入法安全区；旋转屏幕或切换导航方式后也会重新计算。若个别厂商仍未正确上报安全区，请提交手机型号、Android 版本、导航方式和不含隐私信息的截图。
+先确认安装的是 0.6.2 或更高版本，再从最近任务中彻底关闭并重新打开 App。0.6.2 会在 Android 15 及以上读取状态栏、屏幕开孔、手势导航、三键导航和输入法安全区；旋转屏幕或切换导航方式后也会重新计算。若个别厂商仍未正确上报安全区，请提交手机型号、Android 版本、导航方式和不含隐私信息的截图。
 
 ### 浏览器无法直接打开 APK
 
-进入仓库的 [v0.6.1 Release 页面](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/tag/v0.6.1)，在 Assets 中点击 `FeiYu-FlowChat-0.6.1-debug.apk`。微信等内置浏览器可能阻止 APK 下载，此时选择“在系统浏览器中打开”。
+进入仓库的 [v0.6.2 Release 页面](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/tag/v0.6.2)，在 Assets 中点击 `FeiYu-FlowChat-0.6.2-debug.apk`。微信等内置浏览器可能阻止 APK 下载，此时选择“在系统浏览器中打开”。
 
 ### 为什么 APK 比普通网页壳大
 

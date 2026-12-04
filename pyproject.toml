@@ -1,6 +1,6 @@
 [project]
 name = "feiyu-flowchat"
-version = "0.6.1"
+version = "0.6.2"
 description = "Import, archive, and continue DeepSeek shared conversations"
 requires-python = ">=3.10"
 dependencies = [
