@@ -6,18 +6,18 @@
 
 ## Android APK 下载
 
-[下载肥鱼 FlowChat 0.6.0 Android APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.0/FeiYu-FlowChat-0.6.0-debug.apk)
+[下载肥鱼 FlowChat 0.6.1 Android APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.1/FeiYu-FlowChat-0.6.1-debug.apk)
 
 - 支持 Android 7.0（API 24）及以上；
 - APK 已内置 Python、FastAPI 后端和网页界面，手机不需要安装 Python、JDK、Termux，也不需要连接电脑；
 - 当前提供的是可直接侧载的 Debug APK，文件大小约 40.65 MB；
-- SHA-256：`16CB57E665D4EA79F978ACB2E48C20BCE0D568C1E8C6AC227BE9A3BD78FC39CE`。
+- SHA-256：`F5858EA93C580AEF1A0BFE4A3819B97C06681C56AA5A25DB4283E0B66C7CD80F`。
 
 ### 安装步骤
 
 1. 在安卓手机上打开上面的下载链接，下载 APK；
 2. 如果系统拦截安装，按提示允许当前浏览器或文件管理器“安装未知应用”；
-3. 打开下载的 `FeiYu-FlowChat-0.6.0-debug.apk`，点击“安装”；
+3. 打开下载的 `FeiYu-FlowChat-0.6.1-debug.apk`，点击“安装”；
 4. 首次打开时等待内置服务启动，看到对话页面后即可导入 DeepSeek 分享链接；
 5. 需要续聊时，在“连接模型”中打开 DeepSeek 开放平台创建 Key，复制后返回 App，点击“从剪贴板粘贴”。
 
@@ -154,7 +154,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 `mobile/android/` 是可直接用 Android Studio 打开的原生工程。它不是连接电脑网页的空壳：APK 会同时打包 Python 3.13、FastAPI 后端和前端资源，启动后在手机内部运行 `127.0.0.1:8765`，WebView 只显示这个回环页面。
 
-[直接下载 0.6.0 APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.0/FeiYu-FlowChat-0.6.0-debug.apk)；安装步骤和 SHA-256 校验值见本文开头的“Android APK 下载”。
+[直接下载 0.6.1 APK](https://github.com/Icy-Lunar/FeiYu-FlowChat/releases/download/v0.6.1/FeiYu-FlowChat-0.6.1-debug.apk)；安装步骤和 SHA-256 校验值见本文开头的“Android APK 下载”。
 
 - 支持 Android 7.0（API 24）及以上，正式设备使用 `arm64-v8a`；
 - 用户不需要安装 Python、Termux 或额外服务；
@@ -287,7 +287,14 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 ## 项目状态
 
-当前版本：`0.6.0`
+当前版本：`0.6.1`
+
+### 0.6.1 Android 安全区修复
+
+- 适配 Android 15 强制边到边显示，顶部按钮避开状态栏、刘海、开孔和厂商灵动岛区域。
+- 底部输入与操作区避开手势条和三键导航栏，横屏时同时处理左右开孔安全区。
+- 键盘弹出时动态应用 IME 安全间距，保持消息输入区可操作。
+- 增加 Android 安全区回归测试，并通过 Debug APK 实际编译与 Android Lint。
 
 ### 0.6 Android 本地 App
 
